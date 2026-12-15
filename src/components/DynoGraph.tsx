@@ -2,13 +2,13 @@ import { useCallback, useEffect, useRef } from "react";
 import type { DynoPoint, DynoResult } from "@/lib/engine";
 
 const HP_LINE = "#38bdf8";
-const HP_FILL = "rgba(56, 189, 248, 0.22)";
-const TQ_LINE = "#fb923c";
-const TQ_FILL = "rgba(251, 146, 60, 0.20)";
+const HP_FILL = "rgba(56, 189, 248, 0.16)";
+const TQ_LINE = "#fbbf24";
+const TQ_FILL = "rgba(251, 191, 36, 0.14)";
 
-const GRID = "rgba(148, 163, 184, 0.10)";
-const GRID_STRONG = "rgba(148, 163, 184, 0.24)";
-const LABEL = "rgba(148, 163, 184, 0.70)";
+const GRID = "rgba(148, 163, 184, 0.08)";
+const GRID_STRONG = "rgba(148, 163, 184, 0.20)";
+const LABEL = "rgba(148, 163, 184, 0.65)";
 const MONO = 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace';
 
 interface DynoGraphProps {
@@ -56,7 +56,7 @@ export default function DynoGraph({ result, highlightRpm }: DynoGraphProps) {
       const compact = W < 360;
       const pad = {
         top: 24,
-        right: compact ? 12 : 18,
+        right: compact ? 14 : 20,
         bottom: 30,
         left: compact ? 36 : 44,
       };
@@ -90,7 +90,7 @@ export default function DynoGraph({ result, highlightRpm }: DynoGraphProps) {
         ctx.stroke();
 
         ctx.fillStyle = LABEL;
-        ctx.fillText(String(Math.round(v)), pad.left - 7, y);
+        ctx.fillText(String(Math.round(v)), pad.left - 8, y);
       }
 
       // ── vertical grid + rpm labels ──
@@ -114,7 +114,7 @@ export default function DynoGraph({ result, highlightRpm }: DynoGraphProps) {
             ? `${(rpm / 1000).toFixed(rpm % 1000 === 0 ? 0 : 1)}k`
             : String(rpm),
           x,
-          pad.top + plotH + 9
+          pad.top + plotH + 10
         );
       }
 
@@ -186,14 +186,14 @@ export default function DynoGraph({ result, highlightRpm }: DynoGraphProps) {
           ctx.arc(x, y, 4, 0, Math.PI * 2);
           ctx.fillStyle = color;
           ctx.fill();
-          ctx.strokeStyle = "rgba(7, 10, 16, 0.9)";
+          ctx.strokeStyle = "rgba(13, 16, 21, 0.95)";
           ctx.lineWidth = 2;
           ctx.stroke();
 
           ctx.font = `600 ${compact ? 9 : 10}px Inter, system-ui, sans-serif`;
           const tw = ctx.measureText(label).width;
-          const bw = tw + 10;
-          const bh = 16;
+          const bw = tw + 12;
+          const bh = 18;
           const bx = Math.min(
             Math.max(pad.left, x + 8),
             pad.left + plotW - bw
@@ -201,17 +201,17 @@ export default function DynoGraph({ result, highlightRpm }: DynoGraphProps) {
           const by = Math.max(pad.top, y - bh - 8);
 
           ctx.beginPath();
-          ctx.roundRect(bx, by, bw, bh, 4);
-          ctx.fillStyle = "rgba(9, 13, 20, 0.88)";
+          ctx.roundRect(bx, by, bw, bh, 5);
+          ctx.fillStyle = "rgba(14, 17, 23, 0.92)";
           ctx.fill();
-          ctx.strokeStyle = "rgba(148, 163, 184, 0.20)";
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
           ctx.lineWidth = 1;
           ctx.stroke();
 
           ctx.fillStyle = color;
           ctx.textAlign = "left";
           ctx.textBaseline = "middle";
-          ctx.fillText(label, bx + 5, by + bh / 2 + 0.5);
+          ctx.fillText(label, bx + 6, by + bh / 2 + 0.5);
         };
 
         marker(
@@ -234,7 +234,7 @@ export default function DynoGraph({ result, highlightRpm }: DynoGraphProps) {
         if (x >= pad.left && x <= pad.left + plotW) {
           ctx.save();
           ctx.setLineDash([3, 3]);
-          ctx.strokeStyle = "rgba(226, 232, 240, 0.32)";
+          ctx.strokeStyle = "rgba(226, 232, 240, 0.30)";
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(x, pad.top);
@@ -256,7 +256,7 @@ export default function DynoGraph({ result, highlightRpm }: DynoGraphProps) {
             ctx.arc(x, yOf(val), 3.5, 0, Math.PI * 2);
             ctx.fillStyle = color;
             ctx.fill();
-            ctx.strokeStyle = "rgba(7, 10, 16, 0.95)";
+            ctx.strokeStyle = "rgba(13, 16, 21, 0.95)";
             ctx.lineWidth = 2;
             ctx.stroke();
           }
@@ -318,10 +318,34 @@ export default function DynoGraph({ result, highlightRpm }: DynoGraphProps) {
   }, [draw]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="block h-full w-full"
-      aria-label="Torque and horsepower curves across the RPM range"
-    />
+    <div className="flex h-full flex-col">
+      <div className="flex shrink-0 items-center justify-between gap-3 px-4 pb-1 pt-3.5 sm:pt-4">
+        <div className="min-w-0">
+          <h2 className="truncate text-[12.5px] font-semibold tracking-tight text-foreground">
+            Power &amp; torque curve
+          </h2>
+          <p className="hidden text-[10.5px] text-muted-foreground sm:block">
+            Horsepower and torque across the RPM range
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-3 text-[10.5px] text-muted-foreground">
+          <span className="flex items-center gap-1.5">
+            <span className="h-0.5 w-3 rounded-full bg-hp" />
+            Horsepower
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="h-0.5 w-3 rounded-full bg-tq" />
+            Torque
+          </span>
+        </div>
+      </div>
+      <div className="relative min-h-0 flex-1">
+        <canvas
+          ref={canvasRef}
+          className="absolute inset-0 block h-full w-full"
+          aria-label="Torque and horsepower curves across the RPM range"
+        />
+      </div>
+    </div>
   );
 }

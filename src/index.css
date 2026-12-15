@@ -44,48 +44,48 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 6px);
-  --radius-2xl: calc(var(--radius) + 12px);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 10px);
 }
 
 :root {
-  /* Surfaces — cool graphite with a slight blue cast */
-  --background: 222 26% 6.5%;
-  --foreground: 210 24% 96%;
-  --card: 222 22% 9.5%;
-  --card-foreground: 210 24% 94%;
-  --card-border: 220 16% 17%;
-  --popover: 222 24% 9%;
-  --popover-foreground: 210 24% 94%;
-  --popover-border: 220 16% 18%;
+  /* Neutral surfaces with a slight cool cast */
+  --background: 222 22% 5.5%;
+  --foreground: 220 18% 96%;
+  --card: 222 20% 8.5%;
+  --card-foreground: 220 18% 94%;
+  --card-border: 220 14% 15%;
+  --popover: 222 20% 9%;
+  --popover-foreground: 220 18% 94%;
+  --popover-border: 220 14% 17%;
 
-  --border: 220 16% 18%;
-  --input: 220 16% 16%;
-  --ring: 199 92% 60%;
+  --border: 220 14% 17%;
+  --input: 220 14% 15%;
+  --ring: 205 92% 60%;
 
-  --muted: 220 16% 14%;
-  --muted-foreground: 215 14% 60%;
-  --secondary: 220 16% 15%;
-  --secondary-foreground: 210 20% 88%;
-  --accent: 220 16% 18%;
-  --accent-foreground: 210 24% 96%;
+  --muted: 220 14% 13%;
+  --muted-foreground: 218 12% 62%;
+  --secondary: 220 14% 13.5%;
+  --secondary-foreground: 220 16% 88%;
+  --accent: 220 14% 17%;
+  --accent-foreground: 220 18% 96%;
 
-  /* Brand — cyan reads as "measured data" at a glance */
-  --primary: 199 92% 58%;
-  --primary-foreground: 222 30% 8%;
+  /* Brand accent — a calm, instrument-like blue */
+  --primary: 205 92% 60%;
+  --primary-foreground: 222 30% 7%;
 
   --destructive: 0 72% 55%;
   --destructive-foreground: 0 0% 100%;
 
-  /* Data series: horsepower = cyan, torque = amber */
-  --hp: 199 92% 60%;
-  --tq: 28 96% 58%;
-  --chart-1: 28 96% 58%;
-  --chart-2: 199 92% 60%;
+  /* Data series: horsepower = sky, torque = amber */
+  --hp: 199 92% 61%;
+  --tq: 40 94% 57%;
+  --chart-1: 40 94% 57%;
+  --chart-2: 199 92% 61%;
 
   --app-font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   --app-font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-  --radius: 0.75rem;
+  --radius: 0.625rem;
 }
 
 @layer base {
@@ -102,13 +102,19 @@
 
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    background-image: radial-gradient(
+      1100px 560px at 50% -12%,
+      hsl(var(--primary) / 0.07),
+      transparent 65%
+    );
+    background-attachment: fixed;
     -webkit-tap-highlight-color: transparent;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     overscroll-behavior: none;
   }
 
   ::selection {
-    background: hsl(var(--primary) / 0.3);
+    background: hsl(var(--primary) / 0.28);
   }
 }
 
@@ -144,13 +150,13 @@ input[type="range"]::-webkit-slider-thumb {
   border-radius: 999px;
   background: hsl(var(--foreground));
   border: 2px solid hsl(var(--primary));
-  box-shadow: 0 1px 5px rgb(0 0 0 / 0.55);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
 
 input[type="range"]:hover::-webkit-slider-thumb,
 input[type="range"]:active::-webkit-slider-thumb {
-  transform: scale(1.15);
+  transform: scale(1.12);
   box-shadow: 0 0 0 4px hsl(var(--primary) / 0.16);
 }
 
@@ -197,21 +203,23 @@ select {
   appearance: none;
   -webkit-appearance: none;
   cursor: pointer;
-  background-color: hsl(var(--secondary));
+  background-color: hsl(var(--secondary) / 0.6);
   color: hsl(var(--foreground));
   border: 1px solid hsl(var(--border));
   border-radius: var(--radius-md);
-  padding: 0.5rem 2rem 0.5rem 0.7rem;
+  padding: 0.5rem 2rem 0.5rem 0.75rem;
   font-size: 0.8125rem;
   outline: none;
-  transition: border-color 0.15s;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 256 256'%3E%3Cpath fill='%2394a3b8' d='m213.66 101.66-80 80a8 8 0 0 1-11.32 0l-80-80A8 8 0 0 1 53.66 90.34L128 164.69l74.34-74.35a8 8 0 0 1 11.32 11.32Z'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.6rem center;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+select:hover {
+  background-color: hsl(var(--secondary));
 }
 
 select:focus-visible {
-  border-color: hsl(var(--ring));
+  border-color: hsl(var(--primary) / 0.7);
+  box-shadow: 0 0 0 3px hsl(var(--primary) / 0.12);
 }
 
 /* ───────── Scrollbars ───────── */

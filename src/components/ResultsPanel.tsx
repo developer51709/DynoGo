@@ -1,5 +1,15 @@
+import { motion } from "motion/react";
+import {
+  Activity,
+  RotateCw,
+  Timer,
+  Wind,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 import { estimateZeroToSixtySeconds, hpToKw } from "@/lib/engine";
 import type { DynoPoint, DynoResult } from "@/lib/engine";
+import { fadeUp, stagger } from "@/lib/motion";
 
 interface ResultsPanelProps {
   result: DynoResult;
@@ -13,38 +23,40 @@ function PeakCard({
   unit,
   sub,
   tone,
+  icon: Icon,
 }: {
   label: string;
   value: string;
   unit: string;
   sub: string;
   tone: "hp" | "tq";
+  icon: LucideIcon;
 }) {
   const accent = tone === "hp" ? "text-hp" : "text-tq";
-  const ring = tone === "hp" ? "border-hp/25" : "border-tq/25";
-  const glow = tone === "hp" ? "bg-hp/8" : "bg-tq/8";
 
   return (
-    <div
-      className={`relative overflow-hidden rounded-2xl border ${ring} ${glow} p-4`}
+    <motion.div
+      variants={fadeUp}
+      className="relative overflow-hidden rounded-xl border border-card-border bg-card/70 p-4"
     >
-      <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+      <div className="flex items-center gap-1.5 text-[10.5px] font-medium uppercase tracking-[0.1em] text-muted-foreground">
+        <Icon size={12} strokeWidth={2.4} className={accent} />
         {label}
       </div>
-      <div className="mt-1.5 flex items-baseline gap-1.5">
+      <div className="mt-2 flex items-baseline gap-1.5">
         <span
-          className={`font-mono text-[30px] font-bold leading-none tabular-nums ${accent}`}
+          className={`font-mono text-[28px] font-semibold leading-none tracking-tight tabular-nums ${accent}`}
         >
           {value}
         </span>
-        <span className="text-xs font-medium text-muted-foreground">
+        <span className="text-[11px] font-medium text-muted-foreground">
           {unit}
         </span>
       </div>
-      <div className="mt-2 font-mono text-[11px] tabular-nums text-muted-foreground/80">
+      <div className="mt-2.5 font-mono text-[10.5px] tabular-nums text-muted-foreground/80">
         {sub}
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -52,18 +64,21 @@ function Tile({
   label,
   value,
   unit,
+  icon: Icon,
 }: {
   label: string;
   value: string;
   unit: string;
+  icon: LucideIcon;
 }) {
   return (
-    <div className="rounded-xl border border-border/60 bg-secondary/40 px-2.5 py-2.5 text-center">
-      <div className="font-mono text-base font-semibold tabular-nums text-foreground">
-        {value}
-      </div>
-      <div className="mt-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
+    <div className="rounded-lg border border-border/60 bg-secondary/40 px-2.5 py-2.5 text-center">
+      <div className="flex items-center justify-center gap-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+        <Icon size={11} />
         {unit}
+      </div>
+      <div className="mt-1.5 font-mono text-[17px] font-semibold leading-none tabular-nums text-foreground">
+        {value}
       </div>
       <div className="sr-only">{label}</div>
     </div>
@@ -80,13 +95,13 @@ function Row({
   unit: string;
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-[7px]">
-      <span className="text-[12.5px] text-muted-foreground">{label}</span>
+    <div className="flex items-baseline justify-between gap-3 py-2">
+      <span className="text-xs text-muted-foreground">{label}</span>
       <span className="flex items-baseline gap-1.5">
-        <span className="font-mono text-[12.5px] font-semibold tabular-nums text-foreground">
+        <span className="font-mono text-xs font-medium tabular-nums text-foreground">
           {value}
         </span>
-        <span className="w-14 text-right text-[10px] text-muted-foreground">
+        <span className="w-14 text-right text-[10px] text-muted-foreground/80">
           {unit}
         </span>
       </span>
@@ -105,7 +120,12 @@ export default function ResultsPanel({
   const zeroSixty = estimateZeroToSixtySeconds(result.peak_hp);
 
   return (
-    <div className="flex flex-col gap-3">
+    <motion.div
+      variants={stagger}
+      initial="hidden"
+      animate="show"
+      className="flex flex-col gap-3"
+    >
       <div className="grid grid-cols-2 gap-3">
         <PeakCard
           label="Peak power"
@@ -113,6 +133,7 @@ export default function ResultsPanel({
           unit="hp"
           sub={`@ ${result.peak_hp_rpm.toLocaleString()} rpm`}
           tone="hp"
+          icon={Zap}
         />
         <PeakCard
           label="Peak torque"
@@ -120,11 +141,15 @@ export default function ResultsPanel({
           unit="lb·ft"
           sub={`@ ${result.peak_torque_rpm.toLocaleString()} rpm`}
           tone="tq"
+          icon={RotateCw}
         />
       </div>
 
-      <div className="rounded-2xl border border-card-border bg-card/70 p-3.5">
-        <div className="mb-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+      <motion.div
+        variants={fadeUp}
+        className="rounded-xl border border-card-border bg-card/70 p-4"
+      >
+        <div className="mb-3 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
           Estimates
         </div>
         <div className="grid grid-cols-3 gap-2">
@@ -132,32 +157,39 @@ export default function ResultsPanel({
             label="Estimated zero to sixty"
             value={zeroSixty != null ? zeroSixty.toFixed(1) : "—"}
             unit="0–60 s"
+            icon={Timer}
           />
           <Tile
             label="Peak power in kilowatts"
             value={Math.round(hpToKw(result.peak_hp)).toString()}
             unit="kW"
+            icon={Zap}
           />
           <Tile
             label="Peak airflow"
             value={Math.round(result.peak_cfm).toString()}
             unit="CFM"
+            icon={Wind}
           />
         </div>
-        <p className="mt-2.5 text-[10.5px] leading-relaxed text-muted-foreground/70">
+        <p className="mt-3 text-[10.5px] leading-relaxed text-muted-foreground/70">
           0–60 assumes a 1,600 kg reference car; a dyno measures engine output,
           not vehicle acceleration.
         </p>
-      </div>
+      </motion.div>
 
-      <div className="rounded-2xl border border-card-border bg-card/70 px-3.5 py-3">
-        <div className="mb-1 flex items-baseline justify-between">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+      <motion.div
+        variants={fadeUp}
+        className="rounded-xl border border-card-border bg-card/70 px-4 py-3"
+      >
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            <Activity size={12} />
             Live data
           </span>
-          <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
+          <span className="rounded-md border border-border/70 bg-secondary/50 px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-foreground">
             {highlightRpm.toLocaleString()}
-            <span className="ml-1 text-[10px] font-normal text-muted-foreground">
+            <span className="ml-1 text-[9.5px] font-normal text-muted-foreground">
               rpm
             </span>
           </span>
@@ -208,7 +240,7 @@ export default function ResultsPanel({
             No data at this RPM.
           </p>
         )}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

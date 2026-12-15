@@ -5,6 +5,16 @@ import {
   useEffect,
   useState,
 } from "react";
+import { motion } from "motion/react";
+import {
+  ChevronDown,
+  Cog,
+  Engine,
+  Fuel,
+  Gauge,
+  Wind,
+  type LucideIcon,
+} from "lucide-react";
 import type { EngineParams, FuelType } from "@/lib/engine";
 import {
   FUEL_PROPERTIES,
@@ -13,6 +23,7 @@ import {
   ciToLiters,
   manifoldTempF,
 } from "@/lib/engine";
+import { fadeUp, stagger } from "@/lib/motion";
 
 interface EngineControlsProps {
   params: EngineParams;
@@ -21,56 +32,37 @@ interface EngineControlsProps {
 
 /* ───────────────────────── primitives ───────────────────────── */
 
-const svg = (path: string, size = 15) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 256 256"
-    fill="currentColor"
-    aria-hidden
-  >
-    <path d={path} />
-  </svg>
-);
-
-const ICON = {
-  engine:
-    "M256,120v48a16,16,0,0,1-16,16H227.31L192,219.31A15.86,15.86,0,0,1,180.69,224H103.31A15.86,15.86,0,0,1,92,219.31L52.69,180A15.86,15.86,0,0,1,48,168.69V148H24v24a8,8,0,0,1-16,0V108a8,8,0,0,1,16,0v24H48V80A16,16,0,0,1,64,64h60V40H100a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16H140V64h40.69A15.86,15.86,0,0,1,192,68.69L227.31,104H240A16,16,0,0,1,256,120Z",
-  cam: "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm48-88a48,48,0,1,1-48-48A48.05,48.05,0,0,1,176,128Zm-16,0a32,32,0,1,0-32,32A32,32,0,0,0,160,128Z",
-  fuel: "M241,69.66,221.66,50.34a8,8,0,0,0-11.32,11.32L229.66,81A8,8,0,0,1,232,86.63V168a8,8,0,0,1-16,0V128a24,24,0,0,0-24-24H176V56a24,24,0,0,0-24-24H72A24,24,0,0,0,48,56V208H32a8,8,0,0,0,0,16H192a8,8,0,0,0,0-16H176V120h16a8,8,0,0,1,8,8v40a24,24,0,0,0,48,0V86.63A23.85,23.85,0,0,0,241,69.66ZM144,120H80a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Z",
-  boost:
-    "M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17Z",
-  rpm: "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm56-88a8,8,0,0,1-8,8H136a8,8,0,0,1-8-8V80a8,8,0,0,1,16,0v40h32A8,8,0,0,1,184,128Z",
-  gauge:
-    "M240,152v24a16,16,0,0,1-16,16H115.93a4,4,0,0,1-3.24-6.35L174.27,101a8.21,8.21,0,0,0-1.37-11.3,8,8,0,0,0-11.37,1.61l-72,99.06A4,4,0,0,1,86.25,192H32a16,16,0,0,1-16-16V153.13c0-1.79,0-3.57.13-5.33a4,4,0,0,1,4-3.8H48a8,8,0,0,0,8-8.53A8.17,8.17,0,0,0,47.73,128H23.92a4,4,0,0,1-3.87-5c12-43.84,49.66-77.13,95.52-82.28a4,4,0,0,1,4.43,4V72a8,8,0,0,0,8.53,8A8.17,8.17,0,0,0,136,71.73V44.67a4,4,0,0,1,4.43-4A112.18,112.18,0,0,1,236.23,123a4,4,0,0,1-3.88,5H208.27a8.17,8.17,0,0,0-8.25,7.47,8,8,0,0,0,8,8.53h27.92a4,4,0,0,1,4,3.86C240,149.23,240,150.61,240,152Z",
-};
-
 function Section({
   title,
-  icon,
+  icon: Icon,
   hint,
   children,
 }: {
   title: string;
-  icon: ReactNode;
+  icon: LucideIcon;
   hint?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-card-border bg-card/70 p-3.5">
-      <div className="mb-3 flex items-center gap-2">
-        <span className="text-primary/90">{icon}</span>
-        <h2 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+    <motion.section
+      variants={fadeUp}
+      className="rounded-xl border border-card-border bg-card/70 p-4"
+    >
+      <div className="mb-4 flex items-center gap-2">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+          <Icon size={13} strokeWidth={2.2} />
+        </span>
+        <h2 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
           {title}
         </h2>
         {hint ? (
-          <span className="ml-auto font-mono text-[10px] tabular-nums text-muted-foreground/70">
+          <span className="ml-auto font-mono text-[10.5px] tabular-nums text-muted-foreground/80">
             {hint}
           </span>
         ) : null}
       </div>
-      <div className="space-y-3.5">{children}</div>
-    </section>
+      <div className="space-y-4">{children}</div>
+    </motion.section>
   );
 }
 
@@ -111,10 +103,8 @@ function Slider({
   return (
     <div>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[12.5px] font-medium text-foreground/75">
-          {label}
-        </span>
-        <div className="flex items-center gap-1 rounded-lg border border-border/70 bg-secondary/50 px-1.5 py-0.5 focus-within:border-primary/60">
+        <span className="text-xs font-medium text-foreground/80">{label}</span>
+        <div className="flex items-center gap-1 rounded-lg border border-border/80 bg-secondary/60 px-2 py-1 transition-colors focus-within:border-primary/60 focus-within:bg-secondary">
           <input
             type="number"
             value={draft}
@@ -126,7 +116,7 @@ function Slider({
               commit(e.target.value);
             }}
             onBlur={() => setDraft(String(value))}
-            className="w-14 bg-transparent text-right font-mono text-xs font-semibold tabular-nums text-foreground outline-none"
+            className="w-14 bg-transparent text-right font-mono text-[11.5px] font-semibold tabular-nums text-foreground outline-none"
           />
           <span className="text-[10px] text-muted-foreground">{unit}</span>
         </div>
@@ -139,10 +129,10 @@ function Slider({
         value={value}
         onChange={(e) => onChange(parseFloat(e.target.value))}
         style={{ "--fill": `${pct}%` } as CSSProperties}
-        className="mt-1"
+        className="mt-1.5"
         aria-label={label}
       />
-      <div className="flex justify-between font-mono text-[9.5px] tabular-nums text-muted-foreground/50">
+      <div className="mt-0.5 flex justify-between font-mono text-[10px] tabular-nums text-muted-foreground/60">
         <span>
           {min.toFixed(decimals)}
           {unit}
@@ -176,10 +166,10 @@ function Choice<T extends string | number>({
             key={String(o.value)}
             type="button"
             onClick={() => onSelect(o.value)}
-            className={`rounded-lg border px-1 py-1.5 text-[11.5px] font-medium transition-colors ${
+            className={`rounded-lg border px-1.5 py-1.5 text-[11.5px] font-medium transition-colors ${
               active
                 ? "border-primary bg-primary text-primary-foreground"
-                : "border-border/70 bg-secondary/40 text-secondary-foreground hover:border-primary/40 hover:text-foreground"
+                : "border-border/70 bg-secondary/40 text-muted-foreground hover:border-border hover:bg-accent hover:text-foreground"
             }`}
           >
             {o.label}
@@ -200,14 +190,14 @@ function Readout({
   unit: string;
 }) {
   return (
-    <div className="rounded-lg border border-border/60 bg-secondary/40 px-2 py-1.5">
-      <div className="font-mono text-[13px] font-semibold tabular-nums text-foreground">
+    <div className="rounded-lg border border-border/60 bg-secondary/40 px-2.5 py-2">
+      <div className="font-mono text-[13px] font-semibold leading-none tabular-nums text-foreground">
         {value}
-        <span className="ml-0.5 text-[9px] font-normal text-muted-foreground">
+        <span className="ml-1 text-[10px] font-normal text-muted-foreground">
           {unit}
         </span>
       </div>
-      <div className="mt-0.5 text-[9.5px] uppercase tracking-wider text-muted-foreground/80">
+      <div className="mt-1.5 text-[10px] uppercase tracking-wide text-muted-foreground/80">
         {label}
       </div>
     </div>
@@ -292,32 +282,37 @@ export default function EngineControls({ params, onChange }: EngineControlsProps
   );
 
   return (
-    <div className="flex flex-col gap-3">
+    <motion.div
+      variants={stagger}
+      initial="hidden"
+      animate="show"
+      className="flex flex-col gap-3"
+    >
       {/* ── Geometry ── */}
       <Section
         title="Engine geometry"
-        icon={svg(ICON.engine)}
+        icon={Engine}
         hint={`${Math.round(params.displacement_ci)} cu in`}
       >
-        <div className="flex items-end justify-between gap-3">
+        <div className="flex items-end justify-between gap-4">
           <div>
-            <div className="text-[12.5px] font-medium text-foreground/75">
+            <div className="text-xs font-medium text-foreground/80">
               Displacement
             </div>
-            <div className="mt-1 flex items-baseline gap-1">
-              <span className="font-mono text-2xl font-bold leading-none tabular-nums text-primary">
+            <div className="mt-1.5 flex items-baseline gap-1.5">
+              <span className="font-mono text-[26px] font-semibold leading-none tracking-tight tabular-nums text-foreground">
                 {Math.round(params.displacement_ci)}
               </span>
-              <span className="whitespace-nowrap text-[10px] text-muted-foreground">
+              <span className="whitespace-nowrap text-[10.5px] text-muted-foreground">
                 cu in
               </span>
             </div>
-            <div className="mt-0.5 font-mono text-[10.5px] tabular-nums text-muted-foreground/70">
+            <div className="mt-1 font-mono text-[11px] tabular-nums text-muted-foreground/70">
               {ciToLiters(params.displacement_ci).toFixed(2)} L
             </div>
           </div>
-          <div className="w-[46%]">
-            <div className="mb-1 text-[10px] uppercase tracking-wider text-muted-foreground">
+          <div className="w-[48%]">
+            <div className="mb-1.5 text-[10.5px] font-medium uppercase tracking-wider text-muted-foreground">
               Cylinders
             </div>
             <Choice
@@ -367,7 +362,7 @@ export default function EngineControls({ params, onChange }: EngineControlsProps
       {/* ── Cam ── */}
       <Section
         title="Camshaft"
-        icon={svg(ICON.cam)}
+        icon={Cog}
         hint={`LSA ${params.lsa.toFixed(1)}°`}
       >
         <Slider
@@ -381,7 +376,7 @@ export default function EngineControls({ params, onChange }: EngineControlsProps
         />
 
         <div className="space-y-1.5">
-          <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+          <div className="text-[10.5px] font-medium uppercase tracking-wider text-muted-foreground">
             Profile
           </div>
           <Choice
@@ -416,10 +411,10 @@ export default function EngineControls({ params, onChange }: EngineControlsProps
 
         <div>
           <div className="mb-1.5 flex items-baseline justify-between">
-            <span className="text-[12.5px] font-medium text-foreground/75">
+            <span className="text-xs font-medium text-foreground/80">
               VE character
             </span>
-            <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
+            <span className="font-mono text-[10.5px] tabular-nums text-muted-foreground">
               {Math.round(50 + params.ve_preset * 40)}% peak
             </span>
           </div>
@@ -435,7 +430,7 @@ export default function EngineControls({ params, onChange }: EngineControlsProps
             }
             aria-label="VE character"
           />
-          <div className="flex justify-between text-[9.5px] text-muted-foreground/50">
+          <div className="mt-0.5 flex justify-between text-[10px] text-muted-foreground/60">
             <span>Worn</span>
             <span>Optimized</span>
           </div>
@@ -445,24 +440,35 @@ export default function EngineControls({ params, onChange }: EngineControlsProps
       {/* ── Fuel ── */}
       <Section
         title="Fuel & mixture"
-        icon={svg(ICON.fuel)}
+        icon={Fuel}
         hint={`λ ${lambda.toFixed(2)}`}
       >
         <div className="space-y-1.5">
-          <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
-            Fuel
-          </div>
-          <select
-            value={params.fuel_type}
-            onChange={(e) => setFuel(e.target.value as FuelType)}
-            aria-label="Fuel type"
+          <label
+            htmlFor="fuel-select"
+            className="block text-[10.5px] font-medium uppercase tracking-wider text-muted-foreground"
           >
-            {Object.entries(FUEL_PROPERTIES).map(([key, f]) => (
-              <option key={key} value={key}>
-                {f.label}
-              </option>
-            ))}
-          </select>
+            Fuel
+          </label>
+          <div className="relative">
+            <select
+              id="fuel-select"
+              value={params.fuel_type}
+              onChange={(e) => setFuel(e.target.value as FuelType)}
+              aria-label="Fuel type"
+            >
+              {Object.entries(FUEL_PROPERTIES).map(([key, f]) => (
+                <option key={key} value={key}>
+                  {f.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              size={14}
+              className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+          </div>
         </div>
 
         <Slider
@@ -476,9 +482,9 @@ export default function EngineControls({ params, onChange }: EngineControlsProps
           onChange={(v) => set("afr", v)}
         />
 
-        <div className="rounded-xl border border-border/60 bg-secondary/30 px-2.5 py-2">
-          <div className="mb-1.5 flex items-center justify-between">
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+        <div className="rounded-xl border border-border/60 bg-secondary/30 p-3">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="text-[10.5px] font-medium uppercase tracking-wider text-muted-foreground">
               Mixture
             </span>
             <span className={`text-[11px] font-semibold ${mixture.tone}`}>
@@ -502,12 +508,12 @@ export default function EngineControls({ params, onChange }: EngineControlsProps
               style={{ left: `${afrPct}%` }}
             />
           </div>
-          <div className="mt-1 flex justify-between font-mono text-[9.5px] tabular-nums text-muted-foreground/60">
+          <div className="mt-1.5 flex justify-between font-mono text-[10px] tabular-nums text-muted-foreground/60">
             <span>{fuel.afr_min.toFixed(1)}</span>
             <span>{stoichInRange ? `stoich ${fuel.stoich_afr}` : "lean only"}</span>
             <span>{fuel.afr_max.toFixed(1)}</span>
           </div>
-          <p className="mt-1.5 text-[10px] leading-snug text-muted-foreground/60">
+          <p className="mt-2 text-[10.5px] leading-relaxed text-muted-foreground/70">
             {fuel.ignition === "compression"
               ? `Diesel is compression ignition: it runs only lean of its ${fuel.stoich_afr}:1 stoichiometry, and power stops climbing at the smoke limit.`
               : "Spark ignition makes peak power near λ 0.85 — richer than that burns incompletely and loses power."}
@@ -518,8 +524,12 @@ export default function EngineControls({ params, onChange }: EngineControlsProps
       {/* ── Boost ── */}
       <Section
         title="Forced induction"
-        icon={svg(ICON.boost)}
-        hint={params.boost_psi > 0 ? `${density.toFixed(2)}× density` : "Naturally aspirated"}
+        icon={Wind}
+        hint={
+          params.boost_psi > 0
+            ? `${density.toFixed(2)}× density`
+            : "Naturally aspirated"
+        }
       >
         <Slider
           label="Boost pressure"
@@ -572,7 +582,7 @@ export default function EngineControls({ params, onChange }: EngineControlsProps
       </Section>
 
       {/* ── RPM ── */}
-      <Section title="Operating range" icon={svg(ICON.rpm)}>
+      <Section title="Operating range" icon={Gauge}>
         <Slider
           label="Idle"
           value={params.idle_rpm}
@@ -594,6 +604,6 @@ export default function EngineControls({ params, onChange }: EngineControlsProps
           }
         />
       </Section>
-    </div>
+    </motion.div>
   );
 }

@@ -1,4 +1,5 @@
 import { Switch, Route, Router as WouterRouter } from "wouter";
+import { MotionConfig } from "motion/react";
 import DynoPage from "@/pages/DynoPage";
 import NotFound from "@/pages/not-found";
 
@@ -14,7 +15,9 @@ function Router() {
 export default function App() {
   return (
     <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-      <Router />
+      <MotionConfig reducedMotion="user">
+        <Router />
+      </MotionConfig>
     </WouterRouter>
   );
 }
