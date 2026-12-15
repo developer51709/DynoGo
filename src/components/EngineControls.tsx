@@ -3,6 +3,7 @@ import {
   type ReactNode,
   useCallback,
   useEffect,
+  useId,
   useState,
 } from "react";
 import { motion } from "motion/react";
@@ -10,6 +11,7 @@ import {
   ChevronDown,
   Cog,
   Engine,
+  Flame,
   Fuel,
   Gauge,
   Wind,
@@ -74,6 +76,7 @@ function Slider({
   step,
   unit,
   decimals = 0,
+  displayMultiplier = 1,
   onChange,
 }: {
   label: string;
@@ -83,19 +86,20 @@ function Slider({
   step: number;
   unit: string;
   decimals?: number;
+  displayMultiplier?: number;
   onChange: (v: number) => void;
 }) {
-  const [draft, setDraft] = useState(String(value));
+  const [draft, setDraft] = useState(String(value * displayMultiplier));
   const pct = max === min ? 0 : ((value - min) / (max - min)) * 100;
 
   // Keep the field in sync when the slider (or a preset) changes the value.
   useEffect(() => {
-    setDraft(String(value));
-  }, [value]);
+    setDraft(String(value * displayMultiplier));
+  }, [value, displayMultiplier]);
 
   // Apply only complete, in-range values so typing "4500" isn't clamped at "4".
   const commit = (raw: string) => {
-    const parsed = parseFloat(raw);
+    const parsed = parseFloat(raw) / displayMultiplier;
     if (Number.isNaN(parsed) || parsed < min || parsed > max) return;
     if (parsed !== value) onChange(parsed);
   };
@@ -108,14 +112,14 @@ function Slider({
           <input
             type="number"
             value={draft}
-            min={min}
-            max={max}
-            step={step}
+            min={min * displayMultiplier}
+            max={max * displayMultiplier}
+            step={step * displayMultiplier}
             onChange={(e) => {
               setDraft(e.target.value);
               commit(e.target.value);
             }}
-            onBlur={() => setDraft(String(value))}
+            onBlur={() => setDraft(String(value * displayMultiplier))}
             className="w-14 bg-transparent text-right font-mono text-[11.5px] font-semibold tabular-nums text-foreground outline-none"
           />
           <span className="text-[10px] text-muted-foreground">{unit}</span>
@@ -134,11 +138,11 @@ function Slider({
       />
       <div className="mt-0.5 flex justify-between font-mono text-[10px] tabular-nums text-muted-foreground/60">
         <span>
-          {min.toFixed(decimals)}
+          {(min * displayMultiplier).toFixed(decimals)}
           {unit}
         </span>
         <span>
-          {max.toFixed(decimals)}
+          {(max * displayMultiplier).toFixed(decimals)}
           {unit}
         </span>
       </div>
@@ -207,6 +211,8 @@ function Readout({
 /* ───────────────────────── panel ───────────────────────── */
 
 export default function EngineControls({ params, onChange }: EngineControlsProps) {
+  const fuelId = useId();
+
   const set = useCallback(
     <K extends keyof EngineParams>(key: K, value: EngineParams[K]) => {
       onChange({ ...params, [key]: value });
@@ -252,7 +258,12 @@ export default function EngineControls({ params, onChange }: EngineControlsProps
         params.afr < next.afr_min || params.afr > next.afr_max
           ? next.afr_default
           : params.afr;
-      onChange({ ...params, fuel_type: fuelType, afr });
+      onChange({
+        ...params,
+        fuel_type: fuelType,
+        afr,
+        spark_advance: fuelType === "diesel" ? 8 : 18,
+      });
     },
     [params, onChange]
   );
@@ -412,10 +423,10 @@ export default function EngineControls({ params, onChange }: EngineControlsProps
         <div>
           <div className="mb-1.5 flex items-baseline justify-between">
             <span className="text-xs font-medium text-foreground/80">
-              VE character
+              Port flow
             </span>
             <span className="font-mono text-[10.5px] tabular-nums text-muted-foreground">
-              {Math.round(50 + params.ve_preset * 40)}% peak
+              {Math.round(85 + params.ve_preset * 30)}%
             </span>
           </div>
           <input
@@ -428,13 +439,43 @@ export default function EngineControls({ params, onChange }: EngineControlsProps
             style={
               { "--fill": `${params.ve_preset * 100}%` } as CSSProperties
             }
-            aria-label="VE character"
+            aria-label="Port flow"
           />
           <div className="mt-0.5 flex justify-between text-[10px] text-muted-foreground/60">
-            <span>Worn</span>
+            <span>Restrictive</span>
             <span>Optimized</span>
           </div>
         </div>
+      </Section>
+
+      {/* ── Combustion ── */}
+      <Section
+        title="Combustion"
+        icon={Flame}
+        hint={
+          fuel.ignition === "compression"
+            ? "Compression ignition"
+            : "Spark ignition"
+        }
+      >
+        <Slider
+          label={
+            fuel.ignition === "compression"
+              ? "Injection timing"
+              : "Spark advance"
+          }
+          value={params.spark_advance}
+          min={0}
+          max={45}
+          step={1}
+          unit="° BTDC"
+          onChange={(v) => set("spark_advance", v)}
+        />
+        <p className="text-[10.5px] leading-relaxed text-muted-foreground/70">
+          {fuel.ignition === "compression"
+            ? "Advance injection for more mixing time. Too much advance raises peak pressure and smoke."
+            : "Advance spark for more complete burn. Too much advance raises peak pressure and knock risk."}
+        </p>
       </Section>
 
       {/* ── Fuel ── */}
@@ -445,14 +486,14 @@ export default function EngineControls({ params, onChange }: EngineControlsProps
       >
         <div className="space-y-1.5">
           <label
-            htmlFor="fuel-select"
+            htmlFor={fuelId}
             className="block text-[10.5px] font-medium uppercase tracking-wider text-muted-foreground"
           >
             Fuel
           </label>
           <div className="relative">
             <select
-              id="fuel-select"
+              id={fuelId}
               value={params.fuel_type}
               onChange={(e) => setFuel(e.target.value as FuelType)}
               aria-label="Fuel type"
@@ -551,6 +592,8 @@ export default function EngineControls({ params, onChange }: EngineControlsProps
               max={1}
               step={0.01}
               unit="%"
+              decimals={0}
+              displayMultiplier={100}
               onChange={(v) => set("intercooler_efficiency", v)}
             />
             <div className="grid grid-cols-3 gap-1.5">

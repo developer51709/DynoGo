@@ -224,9 +224,27 @@ export default function ResultsPanel({
               unit="lb/hr"
             />
             <Row
-              label="Thermal efficiency"
+              label="Indicated efficiency"
               value={(pt.thermal_efficiency * 100).toFixed(1)}
               unit="%"
+            />
+            <Row label="IMEP" value={pt.imep_bar.toFixed(1)} unit="bar" />
+            <Row label="PMEP" value={pt.pmep_bar.toFixed(2)} unit="bar" />
+            <Row label="FMEP" value={pt.fmep_bar.toFixed(2)} unit="bar" />
+            <Row
+              label="Peak pressure"
+              value={pt.peak_pressure_bar.toFixed(1)}
+              unit="bar"
+            />
+            <Row
+              label="Peak temperature"
+              value={pt.peak_temp_k.toFixed(0)}
+              unit="K"
+            />
+            <Row
+              label="CA50"
+              value={pt.ca50 == null ? "—" : pt.ca50.toFixed(1)}
+              unit="° ATDC"
             />
             <Row label="Friction" value={pt.fhp.toFixed(1)} unit="hp" />
             <Row
