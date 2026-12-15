@@ -2,7 +2,7 @@
 
 A browser-based engine dyno simulation tool built for accuracy, clarity, and usability — inspired by the old desktop dyno software that used to run on machines that no longer support it.
 
-**[Live Demo →](https://soren.is-a.dev/DynoGo)**
+**[Live Demo →](https://dyno.nyxen.dev/)**
 
 ---
 
@@ -75,7 +75,7 @@ pnpm preview        # serve the production build
 pnpm typecheck      # types only
 ```
 
-`PORT` and `BASE_PATH` are optional environment variables; they default to `3000` and `/`.
+`PORT` and `BASE_PATH` are optional environment variables; they default to `3000` and `/`. The site uses a custom domain and is served from the domain root, so leave `BASE_PATH` unset.
 
 ---
 
@@ -86,14 +86,10 @@ The repo includes a GitHub Actions workflow that builds and deploys automaticall
 ### What the workflow does
 
 1. Installs pnpm + Node.js 24 on Ubuntu.
-2. Runs `pnpm run build` with `BASE_PATH=/DynoGo/`.
+2. Runs `pnpm run build` with the default base path (`/`), because the site is served from the root of its custom domain.
 3. Uploads `dist/` to GitHub Pages via the official `actions/deploy-pages` action.
 
-Enable **Settings → Pages → Source: GitHub Actions** once. After that, every push to `main` deploys automatically to:
-
-```
-https://<your-username>.github.io/DynoGo/
-```
+Enable **Settings → Pages → Source: GitHub Actions** once. After that, every push to `main` deploys automatically to the configured custom domain.
 
 ---
 
